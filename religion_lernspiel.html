@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✝️ Christentum – Lernspiel Klasse 6</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&display=swap');
+
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --crimson: #8b1a1a;
+    --parchment: #f4eed8;
+    --parchment-dark: #e8dfc0;
+    --dark: #1a1008;
+    --ink: #2c1a0e;
+    --shadow: rgba(0,0,0,0.5);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Crimson Pro', Georgia, serif;
+    background: #0d0a05;
+    min-height: 100vh;
+    color: var(--parchment);
+    overflow-x: hidden;
+  }
+
+  .bg-texture {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(139,26,26,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(201,168,76,0.1) 0%, transparent 50%),
+      repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 40px,
+        rgba(201,168,76,0.02) 40px,
+        rgba(201,168,76,0.02) 41px
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  /* ---- HEADER ---- */
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+    margin-bottom: 30px;
+  }
+
+  .cross-icon {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 10px;
+    animation: glow 3s ease-in-out infinite;
+  }
+
+  @keyframes glow {
+    0%, 100% { text-shadow: 0 0 10px rgba(201,168,76,0.4); }
+    50% { text-shadow: 0 0 25px rgba(201,168,76,0.9), 0 0 50px rgba(201,168,76,0.4); }
+  }
+
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    margin-top: 8px;
+    color: var(--gold-light);
+    font-style: italic;
+    font-size: 1.05rem;
+    opacity: 0.75;
+  }
+
+  /* ---- SCORE BAR ---- */
+  .score-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(201,168,76,0.08);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 8px;
+    padding: 12px 20px;
+    margin-bottom: 24px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    color: var(--gold-light);
+  }
+
+  .score-val { font-size: 1.3rem; color: var(--gold); font-weight: 700; }
+
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    margin: 0 16px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--crimson), var(--gold));
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  /* ---- MODE SELECTOR ---- */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .mode-btn {
+    background: rgba(201,168,76,0.06);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 10px;
+    padding: 18px 14px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.25s;
+    color: var(--parchment);
+  }
+
+  .mode-btn:hover, .mode-btn.active {
+    background: rgba(201,168,76,0.15);
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(201,168,76,0.15);
+  }
+
+  .mode-btn .mode-icon { font-size: 2rem; display: block; margin-bottom: 8px; }
+  .mode-btn .mode-name { font-family: 'Cinzel', serif; font-size: 0.85rem; color: var(--gold); letter-spacing: 0.05em; }
+  .mode-btn .mode-desc { font-size: 0.8rem; opacity: 0.65; margin-top: 4px; font-style: italic; }
+
+  /* ---- GAME AREA ---- */
+  #game-area { min-height: 340px; }
+
+  .card {
+    background: linear-gradient(135deg, rgba(26,16,8,0.95), rgba(44,26,14,0.9));
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 14px;
+    padding: 28px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .question-num {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    opacity: 0.7;
+    margin-bottom: 14px;
+  }
+
+  .question-text {
+    font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+    line-height: 1.55;
+    margin-bottom: 24px;
+    color: var(--parchment);
+  }
+
+  /* Multiple choice answers */
+  .answers-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 500px) {
+    .answers-grid { grid-template-columns: 1fr; }
+  }
+
+  .answer-btn {
+    background: rgba(244,238,216,0.06);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 8px;
+    padding: 14px 16px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--parchment);
+    font-family: 'Crimson Pro', serif;
+    font-size: 1rem;
+    line-height: 1.4;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .answer-btn:hover:not(:disabled) {
+    background: rgba(201,168,76,0.12);
+    border-color: var(--gold-light);
+    transform: translateX(3px);
+  }
+
+  .answer-btn.correct {
+    background: rgba(34,120,54,0.25) !important;
+    border-color: #4ade80 !important;
+    color: #86efac;
+  }
+
+  .answer-btn.wrong {
+    background: rgba(139,26,26,0.3) !important;
+    border-color: #ef4444 !important;
+    color: #fca5a5;
+  }
+
+  .answer-btn:disabled { cursor: default; }
+
+  /* True/False */
+  .tf-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 8px;
+  }
+
+  .tf-btn {
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 10px;
+    padding: 22px 16px;
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.05em;
+    transition: all 0.25s;
+    text-align: center;
+  }
+
+  .tf-btn.true-btn {
+    background: rgba(34,120,54,0.1);
+    color: #86efac;
+  }
+
+  .tf-btn.false-btn {
+    background: rgba(139,26,26,0.1);
+    color: #fca5a5;
+  }
+
+  .tf-btn:hover:not(:disabled) { transform: scale(1.03); filter: brightness(1.2); }
+
+  /* Fill-in-blank */
+  .fill-input {
+    width: 100%;
+    background: rgba(244,238,216,0.07);
+    border: 1px solid rgba(201,168,76,0.35);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.1rem;
+    color: var(--parchment);
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 14px;
+  }
+
+  .fill-input:focus { border-color: var(--gold); }
+
+  .submit-btn {
+    background: linear-gradient(135deg, var(--crimson), #6b1010);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 12px 28px;
+    color: var(--gold-light);
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .submit-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 18px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    display: none;
+  }
+
+  .feedback.show { display: block; animation: fadeIn 0.3s ease; }
+
+  .feedback.ok {
+    background: rgba(34,120,54,0.2);
+    border: 1px solid #4ade80;
+    color: #bbf7d0;
+  }
+
+  .feedback.fail {
+    background: rgba(139,26,26,0.25);
+    border: 1px solid #ef4444;
+    color: #fecaca;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Navigation */
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 22px;
+    gap: 12px;
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: 1px solid rgba(201,168,76,0.35);
+    border-radius: 8px;
+    padding: 10px 20px;
+    color: var(--gold-light);
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-btn:hover { background: rgba(201,168,76,0.1); border-color: var(--gold); }
+
+  /* Matching game */
+  .match-area {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .match-col-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    opacity: 0.7;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+
+  .match-item {
+    background: rgba(244,238,216,0.07);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    line-height: 1.35;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .match-item:hover:not(.matched):not(.selected) {
+    background: rgba(201,168,76,0.1);
+    border-color: var(--gold-light);
+  }
+
+  .match-item.selected {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.18);
+    box-shadow: 0 0 10px rgba(201,168,76,0.2);
+  }
+
+  .match-item.matched {
+    background: rgba(34,120,54,0.2);
+    border-color: #4ade80;
+    color: #bbf7d0;
+    cursor: default;
+    opacity: 0.75;
+  }
+
+  .match-item.wrong-match {
+    animation: shake 0.4s ease;
+    border-color: #ef4444;
+    background: rgba(139,26,26,0.25);
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* Results screen */
+  .results {
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .results-icon { font-size: 3.5rem; margin-bottom: 16px; display: block; }
+
+  .results h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.6rem;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  .results-score {
+    font-size: 3.5rem;
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 16px 0;
+  }
+
+  .results p { color: rgba(244,238,216,0.75); font-size: 1.05rem; margin-bottom: 24px; }
+
+  .restart-btn {
+    background: linear-gradient(135deg, var(--gold), #a07830);
+    border: none;
+    border-radius: 10px;
+    padding: 14px 36px;
+    color: var(--dark);
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin: 6px;
+  }
+
+  .restart-btn:hover { filter: brightness(1.1); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(201,168,76,0.3); }
+
+  /* Timeline mode */
+  .timeline-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .tl-item {
+    background: rgba(244,238,216,0.07);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 8px;
+    padding: 12px 16px;
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+  }
+
+  .tl-item:hover { background: rgba(201,168,76,0.1); border-color: var(--gold-light); }
+  .tl-item.dragging { opacity: 0.4; cursor: grabbing; }
+  .tl-item.drag-over { border-color: var(--gold); background: rgba(201,168,76,0.15); transform: scale(1.01); }
+
+  .tl-num {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    color: var(--gold);
+    min-width: 22px;
+    opacity: 0.6;
+  }
+
+  .tl-correct .tl-num { color: #4ade80; opacity: 1; }
+  .tl-wrong .tl-num { color: #ef4444; opacity: 1; }
+
+  /* Decorative divider */
+  .divider {
+    text-align: center;
+    color: rgba(201,168,76,0.4);
+    font-size: 1.2rem;
+    margin: 6px 0 16px;
+    letter-spacing: 0.3em;
+  }
+
+  /* Explanation box */
+  .explanation {
+    background: rgba(201,168,76,0.06);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 6px 6px 0;
+    padding: 12px 16px;
+    margin-top: 12px;
+    font-size: 0.9rem;
+    font-style: italic;
+    color: rgba(244,238,216,0.75);
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div class="bg-texture"></div>
+<div class="container">
+
+  <header>
+    <span class="cross-icon">✝</span>
+    <h1>Christentum – Lernspiel</h1>
+    <p class="subtitle">Klasse 6 · Vorbereitung zur Klassenarbeit</p>
+  </header>
+
+  <div class="score-bar">
+    <span>⚡ Punkte: <span class="score-val" id="score">0</span></span>
+    <div class="progress-track"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+    <span id="q-counter">Frage 1 / ?</span>
+  </div>
+
+  <!-- Mode selection -->
+  <div id="mode-select">
+    <div class="divider">· · · Wähle deinen Spielmodus · · ·</div>
+    <div class="mode-grid">
+      <div class="mode-btn" onclick="startMode('mc')">
+        <span class="mode-icon">📜</span>
+        <div class="mode-name">Multiple Choice</div>
+        <div class="mode-desc">Wähle die richtige Antwort</div>
+      </div>
+      <div class="mode-btn" onclick="startMode('tf')">
+        <span class="mode-icon">⚖️</span>
+        <div class="mode-name">Wahr oder Falsch</div>
+        <div class="mode-desc">Richtig oder Falsch?</div>
+      </div>
+      <div class="mode-btn" onclick="startMode('fill')">
+        <span class="mode-icon">🖋️</span>
+        <div class="mode-name">Lückentext</div>
+        <div class="mode-desc">Ergänze das fehlende Wort</div>
+      </div>
+      <div class="mode-btn" onclick="startMode('match')">
+        <span class="mode-icon">🔗</span>
+        <div class="mode-name">Zuordnung</div>
+        <div class="mode-desc">Verbinde Begriff & Erklärung</div>
+      </div>
+      <div class="mode-btn" onclick="startMode('timeline')">
+        <span class="mode-icon">⏳</span>
+        <div class="mode-name">Zeitstrahl</div>
+        <div class="mode-desc">Bringe Ereignisse in Reihenfolge</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="game-area"></div>
+
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+
+const mcQuestions = [
+  {
+    q: "Was bedeutet es, dass Pfingsten der Geburtstag der Kirche genannt wird?",
+    options: ["Jesus wurde an Pfingsten geboren", "An Pfingsten empfingen die Jünger den Heiligen Geist und gründeten erste Gemeinden", "Die Kirche als Gebäude wurde gebaut", "Die Apostel feierten ein Fest"],
+    correct: 1,
+    explanation: "An Pfingsten kam der Heilige Geist über die Jünger – sie begannen zu predigen und erste Gemeinden entstanden. Daher gilt Pfingsten als Geburtstag der Kirche."
+  },
+  {
+    q: "Welches geheime Symbol nutzten frühe Christen, um sich zu erkennen?",
+    options: ["Ein Kreuz", "Ein Lamm", "Ein Fisch (Ichthys)", "Eine Taube"],
+    correct: 2,
+    explanation: "Das Fischsymbol (Ichthys) war ein Geheimcode: Die griechischen Buchstaben stehen fuer Jesus Christus, Gottes Sohn, Retter."
+  },
+  {
+    q: "Wie hieß Paulus, bevor er zum Christentum wechselte?",
+    options: ["Petrus", "Barnabas", "Saulus", "Lukas"],
+    correct: 2,
+    explanation: "Saulus verfolgte Christen. Nach seinem Bekehrungserlebnis auf dem Weg nach Damaskus wurde er zu Paulus – dem bedeutendsten Missionar des frühen Christentums."
+  },
+  {
+    q: "Warum wurden Christen im Römischen Reich verfolgt?",
+    options: ["Weil sie keine Steuern zahlten", "Weil sie den Kaiser nicht als Gott verehrten und ihm keine Opfer brachten", "Weil sie den Kaiser bestehlen wollten", "Weil sie andere Religionen störten"],
+    correct: 1,
+    explanation: "Christen hielten an ihrem Monotheismus fest und verweigerten das Kaiseropfer. Das galt als Staatsfeindlichkeit – die Konsequenzen waren Folter, Tod und Verfolgung."
+  },
+  {
+    q: "Was erlebte Paulus auf dem Weg nach Damaskus?",
+    options: ["Er wurde von Räubern überfallen", "Er hörte die Stimme Jesu, wurde geblendet und danach geheilt", "Er fand einen Brief der Apostel", "Er sah einen brennenden Dornbusch"],
+    correct: 1,
+    explanation: "Das Damaskuserlebnis: Paulus hörte die Stimme Jesu, erblindete und wurde geheilt – dieses umkehrende Ereignis machte aus dem Christenverfolger den größten Missionar."
+  },
+  {
+    q: "Welches Zeichen soll Kaiser Konstantin vor einer entscheidenden Schlacht gesehen haben?",
+    options: ["Eine brennende Sonne", "Das Chi-Rho-Zeichen (X und P = Christus)", "Ein goldenes Kreuz", "Einen weißen Adler"],
+    correct: 1,
+    explanation: "Das Chi-Rho-Zeichen: X = Chi (Ch), P = Rho (R) – Abkürzung fuer CHRistus. Konstantin ließ es auf die Schilde seiner Soldaten malen und gewann die Schlacht."
+  },
+  {
+    q: "In welchem Jahr wurde das Christentum zur Staatsreligion des Römischen Reiches?",
+    options: ["313 n. Chr.", "325 n. Chr.", "391 n. Chr.", "476 n. Chr."],
+    correct: 2,
+    explanation: "Kaiser Theodosius I. erhob das Christentum 391 n. Chr. zur einzigen Staatsreligion. Andere Religionen wurden verboten, Zuwiderhandlung konnte mit dem Tod bestraft werden."
+  },
+  {
+    q: "An welche Gemeinden schrieb Paulus seine Briefe im Neuen Testament?",
+    options: ["Athen, Alexandria, Jerusalem, Antiochia", "Korinth, Rom, Ephesus, Thessalonich, Philippi", "Babylon, Ninive, Memphis, Karthago", "London, Paris, Madrid, Wien"],
+    correct: 1,
+    explanation: "Die paulinischen Briefe (Episteln) an Korinth, Rom, Ephesus, Thessalonich und Philippi gehören zum Neuen Testament und sind wichtige Quellen der frühen Theologie."
+  },
+  {
+    q: "Was gehört zur Passionszeit und zum Ostergeschehen? (Richtige Reihenfolge)",
+    options: [
+      "Ostern → Palmsonntag → Karfreitag → Gründonnerstag",
+      "Palmsonntag → Gründonnerstag → Karfreitag → Ostern",
+      "Karfreitag → Palmsonntag → Ostern → Pfingsten",
+      "Gründonnerstag → Karfreitag → Palmsonntag → Ostern"
+    ],
+    correct: 1,
+    explanation: "Die korrekte Reihenfolge: Palmsonntag (Einzug Jesu in Jerusalem) → Gründonnerstag (Letztes Abendmahl) → Karfreitag (Kreuzigung) → Ostern (Auferstehung)."
+  },
+  {
+    q: "Was geschah laut Apostelgeschichte nach der Auferstehung Jesu mit seinen Anhängern?",
+    options: [
+      "Sie blieben fuer immer in Jerusalem",
+      "Sie flohen zunächst, kamen nach der Auferstehung zurück, empfingen den Heiligen Geist und verbreiteten die Botschaft",
+      "Sie gründeten sofort ein Königreich",
+      "Sie wurden alle verhaftet"
+    ],
+    correct: 1,
+    explanation: "Die Jünger flohen nach der Kreuzigung, kamen nach der Auferstehung zurück, empfingen an Pfingsten den Heiligen Geist und begannen, die christliche Botschaft in der Welt zu verbreiten."
+  }
+];
+
+const tfQuestions = [
+  { q: "Pfingsten wird als der 'Geburtstag der Kirche' bezeichnet.", correct: true, explanation: "Richtig! An Pfingsten empfingen die Jünger den Heiligen Geist und erste Gemeinden entstanden." },
+  { q: "Saulus war ein begeisterter Anhänger Jesu, bevor er Paulus wurde.", correct: false, explanation: "Falsch! Saulus war zunächst ein Christenhasser und Christenverfolger. Erst das Erlebnis auf dem Weg nach Damaskus bekehrte ihn." },
+  { q: "Christen nutzten den Fisch als Geheimzeichen, weil sie Fischer waren.", correct: false, explanation: "Falsch! Der Fisch (Ichthys) war ein Geheimcode: Die griechischen Buchstaben bedeuteten 'Jesus Christus, Gottes Sohn, Retter'." },
+  { q: "Kaiser Konstantin verbot die Christenverfolgung und ließ sich selbst taufen.", correct: true, explanation: "Richtig! Nach seinem Sieg, den er auf das Chi-Rho-Zeichen zurückführte, taufte sich Konstantin und beendete die Verfolgung." },
+  { q: "Das Christentum wurde im Jahr 391 zur Pflichtstaatsreligion im Römischen Reich.", correct: true, explanation: "Richtig! Unter Kaiser Theodosius I. wurde 391 das Christentum zur Staatsreligion erklärt – Zuwiderhandlung konnte mit dem Tod bestraft werden." },
+  { q: "Palmsonntag ist der Tag der Auferstehung Jesu.", correct: false, explanation: "Falsch! Palmsonntag feiert den Einzug Jesu in Jerusalem. Die Auferstehung wird an Ostern gefeiert." },
+  { q: "Paulus reiste zur Verbreitung des Christentums nach Italien, Malta, Griechenland und Israel.", correct: true, explanation: "Richtig! Die Missionsreisen des Paulus führten ihn durch das gesamte Mittelmeergebiet." },
+  { q: "Christen wurden verfolgt, weil sie den Kaiser wie einen Gott verehren sollten, dies aber ablehnten.", correct: true, explanation: "Richtig! Der Monotheismus der Christen und ihre Weigerung, dem Kaiser zu opfern, galt als staatsfeindlich." }
+];
+
+const fillQuestions = [
+  { q: "Der Heilige Geist kam über die Jünger an __________ – deshalb heißt dieses Fest 'Geburtstag der Kirche'.", answer: "pfingsten", hint: "50 Tage nach Ostern", explanation: "Pfingsten markiert die Ausgießung des Heiligen Geistes und den Beginn der ersten christlichen Gemeinden." },
+  { q: "Bevor er Apostel wurde, hieß Paulus __________.", answer: "saulus", hint: "Ein biblischer Name", explanation: "Saulus verfolgte Christen aktiv. Erst sein Bekehrungserlebnis auf dem Weg nach Damaskus verwandelte ihn in den Apostel Paulus." },
+  { q: "Frühe Christen nutzten das Symbol des __________ als Geheimzeichen.", answer: "fisch", hint: "Ein Tier aus dem Wasser", explanation: "Das griechische Wort fuer Fisch (Ichthys) bildete ein Akronym fuer 'Jesus Christus, Gottes Sohn, Retter'." },
+  { q: "Das Chi-Rho-Zeichen steht fuer __________. X = Chi (Ch), P = Rho (R).", answer: "christus", hint: "Der Name des Erlösers", explanation: "Kaiser Konstantin sah dieses Zeichen als Botschaft Gottes und ließ es auf seine Kriegsschilde malen." },
+  { q: "Im Jahr 391 wurde das Christentum zur __________ im Römischen Reich.", answer: "staatsreligion", hint: "Pflicht fuer alle Bürger", explanation: "Unter Theodosius I. wurde das Christentum 391 zur einzigen erlaubten Staatsreligion." },
+  { q: "Der Einzug Jesu in Jerusalem wird am __________ gefeiert.", answer: "palmsonntag", hint: "Beginn der Karwoche", explanation: "Die Menschen schwenkten Palmzweige, als Jesus auf einem Esel in Jerusalem einzog. Daher: Palmsonntag." }
+];
+
+const matchPairs = [
+  { term: "Palmsonntag", def: "Einzug Jesu in Jerusalem mit Palmzweigen" },
+  { term: "Gründonnerstag", def: "Letztes Abendmahl Jesu mit seinen Jüngern" },
+  { term: "Karfreitag", def: "Kreuzigung und Tod Jesu" },
+  { term: "Ostern", def: "Auferstehung Jesu von den Toten" },
+  { term: "Christi Himmelfahrt", def: "Auffahrt Jesu in den Himmel" },
+  { term: "Pfingsten", def: "Ausgießung des Heiligen Geistes – Geburtstag der Kirche" },
+  { term: "Paulus / Saulus", def: "Ehemaliger Christenverfolger, dann größter Missionar" },
+  { term: "Chi-Rho (☧)", def: "Geheimzeichen fuer Christus – X=Ch, P=R" },
+];
+
+const timelineEvents = [
+  { text: "Jesus stirbt am Kreuz (Karfreitag)", order: 1 },
+  { text: "Auferstehung Jesu (Ostern)", order: 2 },
+  { text: "Jünger empfangen den Heiligen Geist (Pfingsten)", order: 3 },
+  { text: "Paulus bekehrt sich auf dem Weg nach Damaskus", order: 4 },
+  { text: "Massive Christenverfolgungen im Röm. Reich", order: 5 },
+  { text: "Konstantin verbietet Christenverfolgung (313 n. Chr.)", order: 6 },
+  { text: "Christentum wird Staatsreligion (391 n. Chr.)", order: 7 },
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentMode = null;
+let currentIndex = 0;
+let score = 0;
+let total = 0;
+let answered = false;
+
+// Match state
+let matchLeft = [], matchRight = [], matchSelected = null, matchSide = null, matchDone = 0;
+
+// Timeline state
+let tlOrder = [], tlDragIdx = null;
+
+// ============================================================
+// HELPERS
+// ============================================================
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function updateScore() {
+  document.getElementById('score').textContent = score;
+}
+
+function updateProgress(cur, tot) {
+  document.getElementById('q-counter').textContent = `Frage ${cur} / ${tot}`;
+  document.getElementById('progress').style.width = `${(cur / tot) * 100}%`;
+}
+
+// ============================================================
+// MODE LAUNCHER
+// ============================================================
+function startMode(mode) {
+  currentMode = mode;
+  currentIndex = 0;
+  score = 0;
+  answered = false;
+  document.getElementById('mode-select').style.display = 'none';
+  updateScore();
+
+  if (mode === 'mc') { total = mcQuestions.length; renderMC(); }
+  else if (mode === 'tf') { total = tfQuestions.length; renderTF(); }
+  else if (mode === 'fill') { total = fillQuestions.length; renderFill(); }
+  else if (mode === 'match') { total = 1; renderMatch(); }
+  else if (mode === 'timeline') { total = 1; renderTimeline(); }
+}
+
+// ============================================================
+// MULTIPLE CHOICE
+// ============================================================
+function renderMC() {
+  answered = false;
+  const q = mcQuestions[currentIndex];
+  updateProgress(currentIndex + 1, total);
+
+  const shuffledOpts = shuffle(q.options.map((o, i) => ({ text: o, origIdx: i })));
+  const correctShuffledIdx = shuffledOpts.findIndex(o => o.origIdx === q.correct);
+
+  document.getElementById('game-area').innerHTML = `
+    <div class="card">
+      <div class="question-num">✝ FRAGE ${currentIndex + 1} VON ${total} · MULTIPLE CHOICE</div>
+      <div class="question-text">${q.q}</div>
+      <div class="answers-grid" id="opts">
+        ${shuffledOpts.map((o, i) => `
+          <button class="answer-btn" onclick="checkMC(${i}, ${correctShuffledIdx})" id="opt${i}">
+            ${String.fromCharCode(65 + i)}) ${o.text}
+          </button>`).join('')}
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <div class="nav-row">
+        <button class="nav-btn" onclick="backToMenu()">← Menü</button>
+        <button class="nav-btn" id="next-btn" style="display:none" onclick="nextMC()">Weiter →</button>
+      </div>
+    </div>`;
+}
+
+function checkMC(chosen, correct) {
+  if (answered) return;
+  answered = true;
+  const btns = document.querySelectorAll('.answer-btn');
+  btns.forEach(b => b.disabled = true);
+  btns[correct].classList.add('correct');
+
+  const fb = document.getElementById('feedback');
+  const q = mcQuestions[currentIndex];
+
+  if (chosen === correct) {
+    score += 10; updateScore();
+    btns[chosen].classList.add('correct');
+    fb.className = 'feedback show ok';
+    fb.innerHTML = `✅ <strong>Richtig! +10 Punkte</strong><div class="explanation">${q.explanation}</div>`;
+  } else {
+    btns[chosen].classList.add('wrong');
+    fb.className = 'feedback show fail';
+    fb.innerHTML = `❌ <strong>Leider falsch.</strong><div class="explanation">${q.explanation}</div>`;
+  }
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function nextMC() {
+  currentIndex++;
+  if (currentIndex >= mcQuestions.length) showResults();
+  else renderMC();
+}
+
+// ============================================================
+// TRUE / FALSE
+// ============================================================
+function renderTF() {
+  answered = false;
+  const q = tfQuestions[currentIndex];
+  updateProgress(currentIndex + 1, total);
+
+  document.getElementById('game-area').innerHTML = `
+    <div class="card">
+      <div class="question-num">⚖ FRAGE ${currentIndex + 1} VON ${total} · WAHR ODER FALSCH</div>
+      <div class="question-text">${q.q}</div>
+      <div class="tf-grid">
+        <button class="tf-btn true-btn" onclick="checkTF(true)" id="btn-true">✅ WAHR</button>
+        <button class="tf-btn false-btn" onclick="checkTF(false)" id="btn-false">❌ FALSCH</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <div class="nav-row">
+        <button class="nav-btn" onclick="backToMenu()">← Menü</button>
+        <button class="nav-btn" id="next-btn" style="display:none" onclick="nextTF()">Weiter →</button>
+      </div>
+    </div>`;
+}
+
+function checkTF(chosen) {
+  if (answered) return;
+  answered = true;
+  const q = tfQuestions[currentIndex];
+  document.getElementById('btn-true').disabled = true;
+  document.getElementById('btn-false').disabled = true;
+
+  const fb = document.getElementById('feedback');
+  if (chosen === q.correct) {
+    score += 10; updateScore();
+    fb.className = 'feedback show ok';
+    fb.innerHTML = `✅ <strong>Richtig! +10 Punkte</strong><div class="explanation">${q.explanation}</div>`;
+  } else {
+    fb.className = 'feedback show fail';
+    fb.innerHTML = `❌ <strong>Leider falsch. Die Antwort ist: ${q.correct ? 'WAHR' : 'FALSCH'}</strong><div class="explanation">${q.explanation}</div>`;
+  }
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function nextTF() {
+  currentIndex++;
+  if (currentIndex >= tfQuestions.length) showResults();
+  else renderTF();
+}
+
+// ============================================================
+// FILL IN THE BLANK
+// ============================================================
+function renderFill() {
+  answered = false;
+  const q = fillQuestions[currentIndex];
+  updateProgress(currentIndex + 1, total);
+
+  document.getElementById('game-area').innerHTML = `
+    <div class="card">
+      <div class="question-num">🖋 FRAGE ${currentIndex + 1} VON ${total} · LÜCKENTEXT</div>
+      <div class="question-text">${q.q}</div>
+      <div style="color:rgba(201,168,76,0.55); font-size:0.85rem; margin-bottom:14px;">💡 Hinweis: ${q.hint}</div>
+      <input class="fill-input" id="fill-input" type="text" placeholder="Deine Antwort eingeben…"
+        onkeydown="if(event.key==='Enter')checkFill()">
+      <button class="submit-btn" onclick="checkFill()">Prüfen ✓</button>
+      <div class="feedback" id="feedback"></div>
+      <div class="nav-row">
+        <button class="nav-btn" onclick="backToMenu()">← Menü</button>
+        <button class="nav-btn" id="next-btn" style="display:none" onclick="nextFill()">Weiter →</button>
+      </div>
+    </div>`;
+  document.getElementById('fill-input').focus();
+}
+
+function checkFill() {
+  if (answered) return;
+  const input = document.getElementById('fill-input');
+  const val = input.value.trim().toLowerCase().replace(/[äöü]/g, c => ({ä:'ae',ö:'oe',ü:'ue'}[c]||c));
+  const q = fillQuestions[currentIndex];
+  const ans = q.answer.toLowerCase();
+  // Accept if answer includes the key word
+  const isCorrect = val === ans || val.includes(ans) || ans.includes(val) && val.length >= 3;
+
+  answered = true;
+  input.disabled = true;
+  const fb = document.getElementById('feedback');
+
+  if (isCorrect) {
+    score += 10; updateScore();
+    fb.className = 'feedback show ok';
+    fb.innerHTML = `✅ <strong>Richtig! +10 Punkte</strong><div class="explanation">${q.explanation}</div>`;
+  } else {
+    fb.className = 'feedback show fail';
+    fb.innerHTML = `❌ <strong>Leider falsch. Richtige Antwort: <em>${q.answer.charAt(0).toUpperCase() + q.answer.slice(1)}</em></strong><div class="explanation">${q.explanation}</div>`;
+  }
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function nextFill() {
+  currentIndex++;
+  if (currentIndex >= fillQuestions.length) showResults();
+  else renderFill();
+}
+
+// ============================================================
+// MATCHING GAME
+// ============================================================
+function renderMatch() {
+  const pairs = shuffle(matchPairs).slice(0, 6);
+  matchLeft = shuffle(pairs.map((p, i) => ({ id: i, text: p.term, matchId: i })));
+  matchRight = shuffle(pairs.map((p, i) => ({ id: i, text: p.def, matchId: i })));
+  matchSelected = null;
+  matchSide = null;
+  matchDone = 0;
+  total = pairs.length;
+  updateProgress(0, total);
+
+  document.getElementById('game-area').innerHTML = `
+    <div class="card">
+      <div class="question-num">🔗 ZUORDNUNG · Verbinde Begriff und Erklärung</div>
+      <div class="question-text" style="font-size:1rem;margin-bottom:16px;">Klicke auf einen Begriff links und die passende Erklärung rechts.</div>
+      <div class="match-area">
+        <div>
+          <div class="match-col-title">BEGRIFFE</div>
+          <div id="left-col">
+            ${matchLeft.map(item => `
+              <div class="match-item" id="left-${item.id}" onclick="selectMatch('left', ${item.id})">
+                ${item.text}
+              </div>`).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="match-col-title">ERKLÄRUNGEN</div>
+          <div id="right-col">
+            ${matchRight.map(item => `
+              <div class="match-item" id="right-${item.id}" onclick="selectMatch('right', ${item.id})">
+                ${item.text}
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <div class="nav-row">
+        <button class="nav-btn" onclick="backToMenu()">← Menü</button>
+      </div>
+    </div>`;
+}
+
+function selectMatch(side, id) {
+  const el = document.getElementById(`${side}-${id}`);
+  if (el.classList.contains('matched')) return;
+
+  if (matchSide === null) {
+    matchSide = side;
+    matchSelected = id;
+    el.classList.add('selected');
+  } else {
+    // Clear previous selection if same side
+    if (matchSide === side) {
+      document.querySelectorAll('.match-item.selected').forEach(e => e.classList.remove('selected'));
+      matchSide = side;
+      matchSelected = id;
+      el.classList.add('selected');
+      return;
+    }
+    // We have one from each side – check match
+    const leftId = side === 'right' ? matchSelected : id;
+    const rightId = side === 'right' ? id : matchSelected;
+
+    // Get match ids
+    const leftItem = matchLeft.find(i => i.id === leftId);
+    const rightItem = matchRight.find(i => i.id === rightId);
+
+    if (leftItem.matchId === rightItem.matchId) {
+      // Correct!
+      document.getElementById(`left-${leftId}`).classList.remove('selected');
+      document.getElementById(`left-${leftId}`).classList.add('matched');
+      document.getElementById(`right-${rightId}`).classList.remove('selected');
+      document.getElementById(`right-${rightId}`).classList.add('matched');
+      score += 10; updateScore();
+      matchDone++;
+      updateProgress(matchDone, total);
+
+      if (matchDone === total) {
+        setTimeout(() => showResults(), 600);
+      }
+    } else {
+      // Wrong
+      document.getElementById(`left-${leftId}`).classList.add('wrong-match');
+      document.getElementById(`right-${rightId}`).classList.add('wrong-match');
+      setTimeout(() => {
+        document.getElementById(`left-${leftId}`).classList.remove('wrong-match', 'selected');
+        document.getElementById(`right-${rightId}`).classList.remove('wrong-match', 'selected');
+      }, 500);
+    }
+    matchSide = null;
+    matchSelected = null;
+  }
+}
+
+// ============================================================
+// TIMELINE
+// ============================================================
+function renderTimeline() {
+  tlOrder = shuffle([...timelineEvents]);
+  total = timelineEvents.length;
+  updateProgress(0, total);
+
+  document.getElementById('game-area').innerHTML = `
+    <div class="card">
+      <div class="question-num">⏳ ZEITSTRAHL · Bringe die Ereignisse in die richtige Reihenfolge</div>
+      <div class="question-text" style="font-size:0.95rem; margin-bottom:16px;">Ziehe die Ereignisse in die richtige zeitliche Reihenfolge (von oben = früher → unten = später).</div>
+      <div class="timeline-items" id="tl-list">
+        ${tlOrder.map((e, i) => `
+          <div class="tl-item" draggable="true" data-idx="${i}"
+            ondragstart="tlDragStart(${i})"
+            ondragover="tlDragOver(event, ${i})"
+            ondrop="tlDrop(${i})"
+            ondragleave="tlDragLeave(${i})">
+            <span class="tl-num">${i + 1}.</span>
+            ${e.text}
+          </div>`).join('')}
+      </div>
+      <button class="submit-btn" onclick="checkTimeline()">Reihenfolge prüfen ✓</button>
+      <div class="feedback" id="feedback"></div>
+      <div class="nav-row">
+        <button class="nav-btn" onclick="backToMenu()">← Menü</button>
+      </div>
+    </div>`;
+}
+
+function tlDragStart(idx) { tlDragIdx = idx; document.querySelector(`[data-idx="${idx}"]`).classList.add('dragging'); }
+
+function tlDragOver(e, idx) {
+  e.preventDefault();
+  document.querySelectorAll('.tl-item').forEach(el => el.classList.remove('drag-over'));
+  document.querySelector(`[data-idx="${idx}"]`).classList.add('drag-over');
+}
+
+function tlDragLeave(idx) { document.querySelector(`[data-idx="${idx}"]`).classList.remove('drag-over'); }
+
+function tlDrop(toIdx) {
+  document.querySelectorAll('.tl-item').forEach(el => { el.classList.remove('drag-over'); el.classList.remove('dragging'); });
+  if (tlDragIdx === toIdx) return;
+  const moved = tlOrder.splice(tlDragIdx, 1)[0];
+  tlOrder.splice(toIdx, 0, moved);
+  renderTlItems();
+}
+
+function renderTlItems() {
+  const container = document.getElementById('tl-list');
+  container.innerHTML = tlOrder.map((e, i) => `
+    <div class="tl-item" draggable="true" data-idx="${i}"
+      ondragstart="tlDragStart(${i})"
+      ondragover="tlDragOver(event, ${i})"
+      ondrop="tlDrop(${i})"
+      ondragleave="tlDragLeave(${i})">
+      <span class="tl-num">${i + 1}.</span>
+      ${e.text}
+    </div>`).join('');
+}
+
+function checkTimeline() {
+  let correct = 0;
+  const items = document.querySelectorAll('.tl-item');
+  tlOrder.forEach((e, i) => {
+    if (e.order === i + 1) {
+      correct++;
+      items[i].classList.add('tl-correct');
+      items[i].querySelector('.tl-num').textContent = '✓';
+    } else {
+      items[i].classList.add('tl-wrong');
+      items[i].querySelector('.tl-num').textContent = '✗';
+    }
+  });
+  score += correct * 5;
+  updateScore();
+  const fb = document.getElementById('feedback');
+  if (correct === timelineEvents.length) {
+    fb.className = 'feedback show ok';
+    fb.innerHTML = `🎉 <strong>Perfekt! Alle ${correct} Ereignisse in der richtigen Reihenfolge! +${correct * 5} Punkte</strong>`;
+    setTimeout(() => showResults(), 2000);
+  } else {
+    fb.className = 'feedback show fail';
+    fb.innerHTML = `📋 <strong>${correct} von ${timelineEvents.length} korrekt. +${correct * 5} Punkte</strong><br>
+    <span style="font-size:0.85rem; margin-top:6px; display:block;">Korrekte Reihenfolge: ${timelineEvents.map(e => e.text).join(' → ')}</span>`;
+    document.querySelector('.submit-btn').textContent = 'Erneut versuchen ↺';
+    document.querySelector('.submit-btn').onclick = () => renderTimeline();
+  }
+}
+
+// ============================================================
+// RESULTS
+// ============================================================
+function showResults() {
+  const maxPossible = currentMode === 'mc' ? mcQuestions.length * 10
+    : currentMode === 'tf' ? tfQuestions.length * 10
+    : currentMode === 'fill' ? fillQuestions.length * 10
+    : currentMode === 'match' ? matchPairs.length * 10
+    : timelineEvents.length * 5;
+
+  const pct = Math.round((score / maxPossible) * 100);
+  let emoji, grade, msg;
+
+  if (pct >= 90) { emoji = '🏆'; grade = '1'; msg = 'Ausgezeichnet! Du bist bestens vorbereitet!'; }
+  else if (pct >= 75) { emoji = '⭐'; grade = '2'; msg = 'Sehr gut! Noch ein bisschen üben – du schaffst das!'; }
+  else if (pct >= 60) { emoji = '📖'; grade = '3'; msg = 'Gut! Wiederhole noch die schwächeren Themen.'; }
+  else if (pct >= 45) { emoji = '💪'; grade = '4'; msg = 'Weiter üben! Besonders Paulus und Konstantin nochmal.'; }
+  else { emoji = '🙏'; grade = '5'; msg = 'Nicht aufgeben! Lies die Erklärungen nochmal durch.'; }
+
+  document.getElementById('game-area').innerHTML = `
+    <div class="card results">
+      <span class="results-icon">${emoji}</span>
+      <h2>Ergebnis</h2>
+      <div class="results-score">${score} Punkte</div>
+      <p>${pct}% richtig · Schulnote: <strong>${grade}</strong><br>${msg}</p>
+      <button class="restart-btn" onclick="startMode('${currentMode}')">🔄 Nochmal spielen</button>
+      <button class="restart-btn" onclick="backToMenu()" style="background: linear-gradient(135deg, #1a1008, #2c1a0e); color: var(--gold); border: 1px solid var(--gold);">🏠 Zum Menü</button>
+    </div>`;
+}
+
+// ============================================================
+// BACK TO MENU
+// ============================================================
+function backToMenu() {
+  score = 0; currentIndex = 0; answered = false;
+  updateScore();
+  document.getElementById('q-counter').textContent = 'Frage 1 / ?';
+  document.getElementById('progress').style.width = '0%';
+  document.getElementById('mode-select').style.display = 'block';
+  document.getElementById('game-area').innerHTML = '';
+}
+</script>
+</body>
+</html>
